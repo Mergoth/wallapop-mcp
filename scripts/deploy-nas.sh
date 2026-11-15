@@ -12,7 +12,7 @@ NAS_HOST="blacknas.local"
 NAS_PORT="2300"
 NAS_USER="vlad"
 DOCKER="${DOCKER:-/usr/local/bin/docker}"
-REMOTE_DIR="~/wallapop-mcp"
+REMOTE_DIR="/volume1/docker/wallapop-mcp"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"

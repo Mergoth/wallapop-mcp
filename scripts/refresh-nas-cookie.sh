@@ -12,7 +12,7 @@ set -euo pipefail
 NAS_HOST="192.168.1.99"
 NAS_PORT="2300"
 NAS_USER="vlad"
-NAS_SESSION='~/wallapop-mcp/data/session.json'
+NAS_SESSION='/volume1/docker/wallapop-mcp/data/session.json'
 LOCAL_SESSION="${HOME}/.config/wallapop_cli/session.json"
 BINARY="$(dirname "$0")/../target/release/wallapop-mcp"
 
@@ -34,5 +34,5 @@ echo "NAS session updated at ${NAS_HOST}:${NAS_SESSION}"
 
 # Restart container so it picks up the new session immediately
 ssh -p "$NAS_PORT" "${NAS_USER}@${NAS_HOST}" \
-  "cd ~/wallapop-mcp && /usr/local/bin/docker compose restart"
+  "cd /volume1/docker/wallapop-mcp && /usr/local/bin/docker compose restart"
 echo "Container restarted. MCP is live at https://wallapop.mergoth.synology.me/mcp"
