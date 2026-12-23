@@ -768,7 +768,10 @@ fn publish_color_is_optional_and_field_named_in_errors() {
         .invoke(&ctx(), "publish_item", &b)
         .unwrap_err();
     assert_eq!(err.code, "listing_field_required");
-    assert_eq!(err.detail.as_ref().and_then(|d| d["field"].as_str()), Some("title"));
+    assert_eq!(
+        err.detail.as_ref().and_then(|d| d["field"].as_str()),
+        Some("title")
+    );
 }
 #[test]
 fn publish_multipart_extra_photos_partial_id_and_exact_cents() {
@@ -928,7 +931,10 @@ fn publish_contract_optional_fields_and_body_shape() {
             "/api/v3/items" => {
                 let b = String::from_utf8_lossy(&r.body);
                 // color must NOT appear in the multipart body
-                assert!(!b.contains("\"color\""), "color must be absent when not supplied");
+                assert!(
+                    !b.contains("\"color\""),
+                    "color must be absent when not supplied"
+                );
                 // brand/model must NOT appear either
                 assert!(!b.contains("\"brand\""));
                 assert!(!b.contains("\"model\""));
@@ -950,7 +956,10 @@ fn publish_contract_optional_fields_and_body_shape() {
             "/api/v3/users/me" => me_reply(),
             "/api/v3/items" => {
                 let b = String::from_utf8_lossy(&r.body);
-                assert!(b.contains("\"color\":\"blue\""), "color must be sent when supplied");
+                assert!(
+                    b.contains("\"color\":\"blue\""),
+                    "color must be sent when supplied"
+                );
                 Reply::json(201, json!({"id": ITEM}))
             }
             _ => Reply::raw(200, ""),

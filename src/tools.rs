@@ -351,13 +351,23 @@ impl Tool {
         let destructive = self.write
             && !matches!(
                 self.name,
-                "set_favorite" | "send_message" | "send_offer" | "publish_item"
-                    | "pause_item" | "save_search" | "create_upload_ticket"
+                "set_favorite"
+                    | "send_message"
+                    | "send_offer"
+                    | "publish_item"
+                    | "pause_item"
+                    | "save_search"
+                    | "create_upload_ticket"
             );
         let idempotent = matches!(
             self.name,
-            "set_favorite" | "edit_item" | "reserve_item" | "mark_sold"
-                | "delete_item" | "pause_item" | "remove_saved_search"
+            "set_favorite"
+                | "edit_item"
+                | "reserve_item"
+                | "mark_sold"
+                | "delete_item"
+                | "pause_item"
+                | "remove_saved_search"
         );
         let mut v = json!({
             "name": self.name, "description": self.description, "inputSchema": self.schema,
@@ -399,14 +409,13 @@ fn valid(schema: &Value, v: &Value) -> bool {
             schema["required"]
                 .as_array()
                 .is_none_or(|a| a.iter().all(|k| m.contains_key(k.as_str().unwrap_or(""))))
-                && m.iter()
-                    .all(|(k, v)| {
-                        if let Some(s) = schema["properties"].get(k) {
-                            valid(s, v)
-                        } else {
-                            schema["additionalProperties"] != json!(false)
-                        }
-                    })
+                && m.iter().all(|(k, v)| {
+                    if let Some(s) = schema["properties"].get(k) {
+                        valid(s, v)
+                    } else {
+                        schema["additionalProperties"] != json!(false)
+                    }
+                })
         }),
         "array" => v.as_array().is_some_and(|a| {
             bounds(schema, a.len() as f64, "minItems", "maxItems")

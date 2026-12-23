@@ -51,8 +51,7 @@ impl Error {
         self
     }
     pub fn value(&self) -> Value {
-        let mut e =
-            json!({"code":self.code,"status":self.status,"outcome_unknown":self.unknown});
+        let mut e = json!({"code":self.code,"status":self.status,"outcome_unknown":self.unknown});
         if let Some(d) = &self.detail {
             e["detail"] = d.clone();
         }

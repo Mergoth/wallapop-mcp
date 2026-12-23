@@ -246,11 +246,7 @@ impl Client {
                 self.refresh(ctx, "")?;
                 continue;
             }
-            let url = format!(
-                "{}/api/v3{}",
-                self.api,
-                path
-            );
+            let url = format!("{}/api/v3{}", self.api, path);
             let mut headers: Vec<(String, String)> = vec![
                 ("Accept".into(), "application/json, text/plain, */*".into()),
                 ("Origin".into(), self.web.clone()),

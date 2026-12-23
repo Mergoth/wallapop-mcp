@@ -15,8 +15,7 @@ pub const MAX_PHOTO_BYTES: usize = 15 * 1024 * 1024;
 const MAX_PIXELS: u64 = 40_000_000;
 
 /// Host suffixes allowed in https:// fetch (env PHOTO_URL_HOSTS adds to this).
-static DEFAULT_ALLOWED_HOSTS: &[&str] =
-    &["oaiusercontent.com", "openai.com", "chatgpt.com"];
+static DEFAULT_ALLOWED_HOSTS: &[&str] = &["oaiusercontent.com", "openai.com", "chatgpt.com"];
 
 pub struct PhotoConfig {
     pub upload_dir: std::path::PathBuf,
@@ -61,7 +60,10 @@ fn resolve_one(input: &Value, cfg: &PhotoConfig) -> Result<(Vec<u8>, Option<Stri
             .get("download_url")
             .and_then(Value::as_str)
             .ok_or(Error::new("openai_file_missing_download_url"))?;
-        return Ok((fetch_url(url, &cfg.extra_hosts).and_then(|b| normalize(&b))?, None));
+        return Ok((
+            fetch_url(url, &cfg.extra_hosts).and_then(|b| normalize(&b))?,
+            None,
+        ));
     }
 
     let s = input
@@ -69,7 +71,9 @@ fn resolve_one(input: &Value, cfg: &PhotoConfig) -> Result<(Vec<u8>, Option<Stri
         .ok_or(Error::new("photo_input_must_be_string_or_object"))?;
 
     if s.starts_with("file_") {
-        return Err(Error::new("chatgpt_file_id_alone_cannot_be_downloaded_pass_file_object"));
+        return Err(Error::new(
+            "chatgpt_file_id_alone_cannot_be_downloaded_pass_file_object",
+        ));
     }
     if let Some(id) = s.strip_prefix("upload:") {
         let (raw, ticket_id) = read_upload_ticket(id, &cfg.upload_dir)?;
@@ -79,7 +83,10 @@ fn resolve_one(input: &Value, cfg: &PhotoConfig) -> Result<(Vec<u8>, Option<Stri
         return Ok((normalize(&decode_data_url(s)?)?, None));
     }
     if s.starts_with("https://") || s.starts_with("http://") {
-        return Ok((fetch_url(s, &cfg.extra_hosts).and_then(|b| normalize(&b))?, None));
+        return Ok((
+            fetch_url(s, &cfg.extra_hosts).and_then(|b| normalize(&b))?,
+            None,
+        ));
     }
     Err(Error::new("photo_input_unrecognized_format"))
 }

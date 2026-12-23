@@ -200,7 +200,11 @@ impl Transport {
                         return Err(e);
                     }
                     if (200..300).contains(&status) {
-                        return Ok(Response { status, body, location });
+                        return Ok(Response {
+                            status,
+                            body,
+                            location,
+                        });
                     }
                     if r.read && attempt < 2 && matches!(status, 429 | 502 | 503 | 504) {
                         ctx.sleep(delay.max(Duration::from_millis(200 << attempt)))?;
@@ -277,7 +281,13 @@ pub fn upstream_detail(body: &[u8]) -> Option<Value> {
     let v: Value = serde_json::from_slice(body).ok()?;
     let mut out = json!({});
     // Top-level string fields that are safe to surface.
-    for key in &["code", "message", "error", "error_code", "error_description"] {
+    for key in &[
+        "code",
+        "message",
+        "error",
+        "error_code",
+        "error_description",
+    ] {
         if let Some(Value::String(s)) = v.get(*key) {
             let trimmed = s.trim();
             if !trimmed.is_empty() && trimmed.len() <= 512 {
