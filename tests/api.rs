@@ -684,6 +684,59 @@ fn edit_preserves_location_attributes_shipping_and_picture_ids() {
     );
 }
 #[test]
+fn edit_get_uses_default_accept_and_put_keeps_vendor_accept() {
+    let s = Server::new(|r| {
+        if r.method == "GET" {
+            assert!(!r.headers["accept"].contains("upload-v2"));
+            Reply::json(200, item())
+        } else {
+            assert_eq!(r.headers["accept"], "application/vnd.upload-v2+json");
+            Reply::json(200, json!({"ok":true}))
+        }
+    });
+    assert!(
+        s.client(true)
+            .invoke(
+                &ctx(),
+                "edit_item",
+                &json!({"item_id":ITEM,"price":"12.50"})
+            )
+            .is_ok()
+    );
+}
+#[test]
+fn edit_listing_without_color_brand_model() {
+    let mut v = item();
+    for key in ["color", "brand", "model"] {
+        v.as_object_mut().unwrap().remove(key);
+    }
+    let s = Server::new(move |r| {
+        if r.method == "GET" {
+            Reply::json(200, v.clone())
+        } else {
+            let body = r.json();
+            let attrs = body["attributes"].as_object().unwrap();
+            assert!(!attrs.contains_key("color"));
+            assert!(!attrs.contains_key("brand"));
+            assert!(!attrs.contains_key("model"));
+            assert_eq!(attrs["title"], "Camera");
+            assert!(attrs.contains_key("description"));
+            assert!(attrs.contains_key("condition"));
+            assert_eq!(attrs["price_amount"].to_string(), "12.50");
+            Reply::json(200, json!({"ok":true}))
+        }
+    });
+    assert!(
+        s.client(true)
+            .invoke(
+                &ctx(),
+                "edit_item",
+                &json!({"item_id":ITEM,"price":"12.50"})
+            )
+            .is_ok()
+    );
+}
+#[test]
 fn edit_rejects_missing_state_before_writing() {
     for key in [
         "images",

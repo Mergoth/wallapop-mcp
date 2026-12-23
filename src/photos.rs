@@ -108,7 +108,7 @@ fn decode_data_url(s: &str) -> Result<Vec<u8>> {
         return Err(Error::new("data_url_unsupported_media_type"));
     }
     // Pre-check: base64 adds ~4/3 overhead.
-    if encoded.len() > (MAX_PHOTO_BYTES + 2) / 3 * 4 {
+    if encoded.len() > MAX_PHOTO_BYTES.div_ceil(3) * 4 {
         return Err(Error::new("photo_too_large"));
     }
     let bytes = STANDARD
@@ -127,9 +127,7 @@ fn extract_host(url: &str) -> Result<String> {
         .strip_prefix("https://")
         .ok_or(Error::new("photo_url_must_be_https"))?;
     // Authority ends at '/', '?', '#' or end-of-string.
-    let auth_end = after
-        .find(|c| matches!(c, '/' | '?' | '#'))
-        .unwrap_or(after.len());
+    let auth_end = after.find(['/', '?', '#']).unwrap_or(after.len());
     let authority = &after[..auth_end];
 
     if authority.contains('@') {
