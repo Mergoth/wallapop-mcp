@@ -200,11 +200,7 @@ impl Client {
 
 impl Client {
     /// Build query params for a saved-search alert (same shape the web POSTs to searchalerts).
-    pub(super) fn alert_params(
-        &self,
-        ctx: &Context,
-        a: &Value,
-    ) -> Result<Vec<(String, String)>> {
+    pub(super) fn alert_params(&self, ctx: &Context, a: &Value) -> Result<Vec<(String, String)>> {
         let fresh = a["fresh"] == true;
         if let (Some(lo), Some(hi)) = (a["min_price"].as_str(), a["max_price"].as_str()) {
             if cents(lo)? > cents(hi)? {
