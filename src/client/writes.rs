@@ -1,9 +1,6 @@
-use super::{
-    Call, Client,
-    publishing::{edit_body, vendor},
-};
-use crate::{Context, Error, Result, identifier, money, text, uuid};
+use super::{Call, Client, publishing::edit_body};
 use crate::transport::query;
+use crate::{Context, Error, Result, identifier, money, text, uuid};
 use serde_json::{Value, json};
 
 impl Client {
@@ -21,7 +18,7 @@ impl Client {
                         auth: true,
                         fresh: true,
                         body: Vec::new(),
-                        headers: vendor(),
+                        headers: Vec::new(),
                     },
                 )?;
                 let body = edit_body(&v, a)?;
@@ -139,8 +136,7 @@ impl Client {
                 if self.upload_secret.is_empty() {
                     return Err(Error::new("upload_secret_not_configured"));
                 }
-                std::fs::create_dir_all(dir)
-                    .map_err(|_| Error::new("upload_dir_create_failed"))?;
+                std::fs::create_dir_all(dir).map_err(|_| Error::new("upload_dir_create_failed"))?;
                 crate::upload::create_tickets(
                     count,
                     &crate::upload::UploadConfig {

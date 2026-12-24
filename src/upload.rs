@@ -1,8 +1,8 @@
 //! Upload ticket creation and GC for the photo upload flow.
 use crate::{Error, Result};
 use hmac::{Hmac, Mac};
-use sha2::Sha256;
 use serde_json::{Value, json};
+use sha2::Sha256;
 use std::path::Path;
 
 type HmacSha256 = Hmac<Sha256>;
@@ -46,8 +46,7 @@ pub fn create_tickets(count: usize, cfg: &UploadConfig) -> Result<Value> {
 
 pub fn sign_ticket(id: &str, exp: u64, secret: &[u8]) -> Result<String> {
     use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-    let mut mac = HmacSha256::new_from_slice(secret)
-        .map_err(|_| Error::new("hmac_key_error"))?;
+    let mut mac = HmacSha256::new_from_slice(secret).map_err(|_| Error::new("hmac_key_error"))?;
     mac.update(format!("{id}.{exp}").as_bytes());
     let result = mac.finalize().into_bytes();
     Ok(URL_SAFE_NO_PAD.encode(result))
@@ -57,10 +56,12 @@ fn random_hex(len: usize) -> Result<String> {
     use std::fmt::Write;
     let mut bytes = vec![0u8; len];
     getrandom::getrandom(&mut bytes).map_err(|_| Error::new("random_unavailable"))?;
-    Ok(bytes.iter().fold(String::with_capacity(len * 2), |mut s, b| {
-        write!(s, "{b:02x}").unwrap();
-        s
-    }))
+    Ok(bytes
+        .iter()
+        .fold(String::with_capacity(len * 2), |mut s, b| {
+            write!(s, "{b:02x}").unwrap();
+            s
+        }))
 }
 
 /// Delete upload files older than `max_age_secs`. Runs at startup and on a 10-min loop.

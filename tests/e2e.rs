@@ -27,9 +27,7 @@ fn session_path() -> Option<PathBuf> {
 }
 
 fn e2e_client() -> Client {
-    let path = session_path().expect(
-        "WALLAPOP_SESSION_PATH must be set to run e2e tests",
-    );
+    let path = session_path().expect("WALLAPOP_SESSION_PATH must be set to run e2e tests");
     Client::new(Config {
         session: Some(path),
         allow_writes: true,

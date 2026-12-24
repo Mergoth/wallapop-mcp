@@ -1,6 +1,6 @@
 use super::{Call, Client, models::attribute, read_file};
-use crate::{Context, Error, Result, first, identifier, money, text, uuid};
 use crate::photos::{self, PhotoConfig};
+use crate::{Context, Error, Result, first, identifier, money, text, uuid};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 
@@ -19,13 +19,21 @@ impl Client {
         }
 
         // Exactly one of photo_paths / photo_files must be non-empty.
-        let paths = a["photo_paths"].as_array().map(|a| a.as_slice()).unwrap_or(&[]);
-        let files = a["photo_files"].as_array().map(|a| a.as_slice()).unwrap_or(&[]);
+        let paths = a["photo_paths"]
+            .as_array()
+            .map(|a| a.as_slice())
+            .unwrap_or(&[]);
+        let files = a["photo_files"]
+            .as_array()
+            .map(|a| a.as_slice())
+            .unwrap_or(&[]);
         if paths.is_empty() && files.is_empty() {
             return Err(Error::new("photos_required"));
         }
         if !paths.is_empty() && !files.is_empty() {
-            return Err(Error::new("supply_either_photo_paths_or_photo_files_not_both"));
+            return Err(Error::new(
+                "supply_either_photo_paths_or_photo_files_not_both",
+            ));
         }
 
         // Validate ALL photos before creating the listing.
@@ -34,10 +42,14 @@ impl Client {
             for path in paths {
                 let p = path.as_str().unwrap_or("");
                 if p.starts_with("http://") || p.starts_with("https://") {
-                    return Err(Error::new("photo_paths_does_not_accept_urls_use_photo_files"));
+                    return Err(Error::new(
+                        "photo_paths_does_not_accept_urls_use_photo_files",
+                    ));
                 }
                 let raw = read_file(Path::new(p), photos::MAX_PHOTO_BYTES)?;
-                resolved.push(photos::Photo { bytes: photos::normalize(&raw)? });
+                resolved.push(photos::Photo {
+                    bytes: photos::normalize(&raw)?,
+                });
             }
             (resolved, vec![])
         } else {

@@ -5,8 +5,8 @@ use super::{
     },
     search::Nonempty,
 };
-use crate::{Context, Error, Result, identifier, pick, text};
 use crate::transport::query;
+use crate::{Context, Error, Result, identifier, pick, text};
 use serde_json::{Value, json};
 
 impl Client {
@@ -205,7 +205,10 @@ impl Client {
                 let params = self.alert_params(ctx, a)?;
                 let path = query("/searchalerts/savedsearch/exists", &params);
                 let (status, location) = self.authed_with_location(ctx, "HEAD", &path)?;
-                let id = location.as_deref().and_then(id_from_location).map(str::to_owned);
+                let id = location
+                    .as_deref()
+                    .and_then(id_from_location)
+                    .map(str::to_owned);
                 Ok(json!({"saved": status == 200, "id": id}))
             }
             _ => Err(Error::new("unknown_tool")),
@@ -214,5 +217,8 @@ impl Client {
 }
 
 fn id_from_location(loc: &str) -> Option<&str> {
-    loc.trim_end_matches('/').rsplit('/').next().filter(|s| !s.is_empty())
+    loc.trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .filter(|s| !s.is_empty())
 }
